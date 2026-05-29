@@ -43,28 +43,29 @@ async function main() {
     await socket.call("Log.enable");
     await socket.call("Page.enable");
 
-    await navigateAndAssert(socket, `${baseUrl}/`, ["GaLi CareerPilot", "AI 求职投递 Agent 工作台", "进入工作台"]);
+    await navigateAndAssert(socket, `${baseUrl}/`, ["AI 求职 Agent", "进入工作台"]);
     await fill(socket, "input[type=email]", "admin@gali.dev");
     await fill(socket, "input[type=password]", "gali123456");
     await clickByText(socket, "进入工作台");
-    await waitForText(socket, "简历中心", 12000);
-    await assertText(socket, ["岗位中心", "Agent 分析", "运行六工具 Agent"]);
+    await waitForText(socket, "今日投递作战台", 12000);
+    await assertText(socket, ["简历中心", "岗位中心", "Agent 分析", "运行六工具 Agent"]);
 
     await navigateAndAssert(socket, `${baseUrl}/applications`, ["投递看板", "待投递", "面试中"]);
     await navigateAndAssert(socket, `${baseUrl}/admin`, ["运营后台", "用户管理", "Prompt 管理", "模型管理"]);
-    await navigateAndAssert(socket, `${baseUrl}/`, ["简历中心", "退出"]);
+    await navigateAndAssert(socket, `${baseUrl}/`, ["今日投递作战台", "退出"]);
     await clickByText(socket, "退出");
     await waitForText(socket, "进入工作台", 8000);
     await clearSession(socket);
-    await navigateAndAssert(socket, `${baseUrl}/`, ["GaLi CareerPilot", "进入工作台"]);
+    await navigateAndAssert(socket, `${baseUrl}/`, ["AI 求职 Agent", "进入工作台"]);
+
     const normalEmail = `browser-${crypto.randomUUID()}@gali.dev`;
     await ensureNormalUser(normalEmail);
     await fill(socket, "input[type=email]", normalEmail);
     await fill(socket, "input[type=password]", "gali123456");
     await clickByText(socket, "进入工作台");
-    await waitForText(socket, "简历中心", 12000);
+    await waitForText(socket, "今日投递作战台", 12000);
     await navigateAndAssert(socket, `${baseUrl}/admin`, ["需要管理员权限", "普通用户无法访问运营后台页面和后台接口"]);
-    await navigateAndAssert(socket, `${baseUrl}/`, ["AI 求职投递 Agent 工作台", "简历中心"]);
+    await navigateAndAssert(socket, `${baseUrl}/`, ["今日投递作战台", "简历中心"]);
 
     await socket.call("Emulation.setDeviceMetricsOverride", {
       width: 390,
@@ -72,7 +73,7 @@ async function main() {
       deviceScaleFactor: 2,
       mobile: true,
     });
-    await navigateAndAssert(socket, `${baseUrl}/`, ["AI 求职投递 Agent 工作台", "简历中心"]);
+    await navigateAndAssert(socket, `${baseUrl}/`, ["今日投递作战台", "简历中心"]);
     const overflow = await evaluateOrThrow(socket, "document.documentElement.scrollWidth - window.innerWidth", true);
     if (Number(overflow.result?.value || 0) > 4) {
       throw new Error(`Mobile viewport has horizontal overflow: ${overflow.result.value}`);
@@ -80,7 +81,7 @@ async function main() {
 
     await clearSession(socket);
     await socket.call("Emulation.clearDeviceMetricsOverride");
-    await navigateAndAssert(socket, `${baseUrl}/`, ["GaLi CareerPilot", "进入工作台"]);
+    await navigateAndAssert(socket, `${baseUrl}/`, ["AI 求职 Agent", "进入工作台"]);
 
     const hardErrors = [...errors, ...consoleErrors].filter((item) => !isIgnorable(item));
     if (hardErrors.length > 0) {
